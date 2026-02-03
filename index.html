@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>For Allya</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Josefin+Sans:wght@200;300;400&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --cream: #f6d7f8;
+    --rose: #c9848a;
+    --rose-light: #e8b4b8;
+    --rose-pale: #f5dede;
+    --warm: #b8896b;
+    --text-dark: #3d2c2c;
+    --text-mid: #7a6060;
+    --text-light: #a08080;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    background: var(--cream);
+    font-family: 'Josefin Sans', sans-serif;
+    color: var(--text-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ─── subtle background texture ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(201,132,138,.08) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 85% 75%, rgba(184,137,107,.07) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 50% 50%, rgba(232,180,184,.05) 0%, transparent 70%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     ENVELOPE STYLES
+     ═══════════════════════════════════════════════════════════ */
+  
+  .envelope-container {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    background: var(--cream);
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+
+  .envelope-container.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .envelope-wrapper {
+    position: relative;
+    width: 320px;
+    height: 220px;
+    cursor: pointer;
+    animation: envelopeFloat 3s ease-in-out infinite;
+  }
+
+  @keyframes envelopeFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .envelope {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.6s ease;
+  }
+
+  .envelope-wrapper.opening .envelope {
+    animation: none;
+  }
+
+  /* Envelope body */
+  .envelope-body {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #fff 0%, #fef5f5 100%);
+    border: 2px solid var(--rose-light);
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(201, 132, 138, 0.15);
+  }
+
+  /* Envelope flap (back) */
+  .envelope-flap-back {
+    position: absolute;
+    width: 100%;
+    height: 50%;
+    top: 0;
+    left: 0;
+    background: linear-gradient(180deg, var(--rose-pale) 0%, #fff 100%);
+    border: 2px solid var(--rose-light);
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    transform-origin: top center;
+    z-index: 1;
+  }
+
+  /* Envelope flap (front) - this will open */
+  .envelope-flap {
+    position: absolute;
+    width: 0;
+    height: 0;
+    top: 0;
+    left: 0;
+    border-left: 160px solid transparent;
+    border-right: 160px solid transparent;
+    border-top: 110px solid var(--rose-light);
+    transform-origin: top center;
+    transition: transform 0.6s ease;
+    z-index: 3;
+    filter: drop-shadow(0 4px 12px rgba(201, 132, 138, 0.2));
+  }
+
+  .envelope-wrapper.opening .envelope-flap {
+    transform: rotateX(-180deg);
+  }
+
+  /* Letter inside */
+  .letter {
+    position: absolute;
+    width: 85%;
+    height: 75%;
+    top: 12%;
+    left: 7.5%;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    transition: transform 0.6s ease 0.3s, opacity 0.4s ease 0.3s;
+  }
+
+  .envelope-wrapper.opening .letter {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+
+  .letter-content {
+    text-align: center;
+  }
+
+  .letter-to {
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 12px;
+  }
+
+  .letter-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--rose);
+    margin-bottom: 8px;
+  }
+
+  .letter-title em {
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .letter-subtitle {
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text-mid);
+    margin-bottom: 20px;
+  }
+
+  .tap-hint {
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-light);
+    animation: tapPulse 2s ease-in-out infinite;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  @keyframes tapPulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  .tap-icon {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--rose-light);
+    border-radius: 50%;
+    position: relative;
+  }
+
+  .tap-icon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 6px;
+    height: 6px;
+    background: var(--rose);
+    border-radius: 50%;
+  }
+
+  /* Heart decoration */
+  .envelope-heart {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    font-size: 18px;
+    color: var(--rose);
+    opacity: 0.6;
+    z-index: 2;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     MAIN CONTENT STYLES
+     ═══════════════════════════════════════════════════════════ */
+
+  .main-content {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1s ease 0.5s, visibility 0s 0.5s;
+  }
+
+  .main-content.visible {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* ─── floating petals ─── */
+  .petal {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    background: var(--rose-pale);
+    border-radius: 50% 0 50% 50%;
+    opacity: 0;
+    z-index: 0;
+    pointer-events: none;
+    animation: floatDown linear infinite;
+  }
+  .petal:nth-child(1){ left:8%;  animation-duration:14s; animation-delay:0s;   width:8px;  height:8px; }
+  .petal:nth-child(2){ left:20%; animation-duration:18s; animation-delay:3s;   width:12px; height:12px; background:var(--rose-light); opacity:0; }
+  .petal:nth-child(3){ left:38%; animation-duration:15s; animation-delay:6s;   width:7px;  height:7px; }
+  .petal:nth-child(4){ left:55%; animation-duration:20s; animation-delay:1s;   width:10px; height:10px; background:var(--rose-light); }
+  .petal:nth-child(5){ left:72%; animation-duration:16s; animation-delay:8s;   width:9px;  height:9px; }
+  .petal:nth-child(6){ left:88%; animation-duration:22s; animation-delay:4s;   width:6px;  height:6px; background:var(--rose-light); }
+
+  @keyframes floatDown {
+    0%   { transform: translateY(-40px) rotate(0deg); opacity: 0; }
+    5%   { opacity: .45; }
+    90%  { opacity: .3; }
+    100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ─── main wrapper ─── */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 60px 28px 80px;
+    text-align: center;
+  }
+
+  /* ─── top greeting ─── */
+  .greeting {
+    font-family: 'Josefin Sans', sans-serif;
+    font-weight: 200;
+    font-size: 13px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 18px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .greeting.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .name-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(48px, 12vw, 72px);
+    color: var(--text-dark);
+    line-height: 1.05;
+    letter-spacing: -1px;
+    margin-bottom: 6px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  
+  .name-title.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  
+  .name-title em {
+    font-style: italic;
+    color: var(--rose);
+  }
+
+  .date-line {
+    font-family: 'Josefin Sans', sans-serif;
+    font-weight: 300;
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: var(--text-light);
+    margin-bottom: 48px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  
+  .date-line.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── decorative divider ─── */
+  .divider {
+    width: 40px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--rose-light), transparent);
+    margin: 0 auto 48px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  
+  .divider.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── main message card with bubble animation ─── */
+  .card {
+    background: rgba(255,255,255,.72);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(201,132,138,.15);
+    border-radius: 20px;
+    padding: 44px 38px;
+    margin-bottom: 36px;
+    text-align: left;
+    opacity: 0;
+    transform: translateY(40px) scale(0.95);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  
+  .card.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .card-label {
+    font-family: 'Josefin Sans', sans-serif;
+    font-weight: 300;
+    font-size: 10px;
+    letter-spacing: 3.5px;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 14px;
+  }
+
+  .card p {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 21px;
+    line-height: 1.7;
+    color: var(--text-mid);
+  }
+  .card p strong {
+    font-weight: 400;
+    color: var(--text-dark);
+  }
+
+  /* ─── running text ticker ─── */
+  .ticker-wrap {
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 28px 0;
+    margin: 12px 0 36px;
+    border-top: 1px solid rgba(201,132,138,.12);
+    border-bottom: 1px solid rgba(201,132,138,.12);
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  
+  .ticker-wrap.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  
+  .ticker {
+    display: inline-block;
+    animation: scrollTicker 28s linear infinite;
+  }
+  .ticker span {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 18px;
+    color: var(--text-mid);
+    padding: 0 40px;
+  }
+  .ticker span .dot {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--rose-light);
+    vertical-align: middle;
+    margin: 0 12px;
+  }
+
+  @keyframes scrollTicker {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* ─── checklist ─── */
+  .checklist-title {
+    font-family: 'Josefin Sans', sans-serif;
+    font-weight: 200;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 16px;
+    text-align: left;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  
+  .checklist-title.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  
+  .checklist {
+    text-align: left;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  
+  .checklist.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(201,132,138,.1);
+    cursor: pointer;
+    transition: opacity .25s;
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-item:hover { opacity: .75; }
+
+  .check-box {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 1.5px solid var(--rose-light);
+    flex-shrink: 0;
+    position: relative;
+    transition: background .25s, border-color .25s;
+  }
+  .check-item.done .check-box {
+    background: var(--rose);
+    border-color: var(--rose);
+  }
+  .check-item.done .check-box::after {
+    content: '';
+    position: absolute;
+    left: 5px; top: 2px;
+    width: 6px; height: 11px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .check-item.done .check-text {
+    color: var(--text-light);
+    text-decoration: line-through;
+    text-decoration-color: var(--rose-light);
+  }
+  .check-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 19px;
+    font-weight: 300;
+    color: var(--text-mid);
+    transition: color .25s;
+  }
+
+  /* ─── closing note ─── */
+  .closing {
+    margin-top: 56px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  
+  .closing.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  
+  .closing p {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 20px;
+    color: var(--text-light);
+    line-height: 1.7;
+  }
+  .closing .sign {
+    display: block;
+    margin-top: 18px;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 17px;
+    color: var(--rose);
+    letter-spacing: 1px;
+  }
+
+  /* ─── small heart ─── */
+  .heart-icon {
+    display: inline-block;
+    font-size: 14px;
+    color: var(--rose);
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.18); }
+  }
+
+  /* ─── responsive ─── */
+  @media (max-width: 500px) {
+    .envelope-wrapper {
+      width: 280px;
+      height: 190px;
+    }
+    
+    .envelope-flap {
+      border-left: 140px solid transparent;
+      border-right: 140px solid transparent;
+      border-top: 95px solid var(--rose-light);
+    }
+    
+    .letter-title {
+      font-size: 28px;
+    }
+    
+    .wrapper { padding: 48px 18px 70px; }
+    .card    { padding: 32px 24px; }
+    .card p, .check-text { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ENVELOPE SCREEN -->
+<div class="envelope-container" id="envelopeContainer">
+  <div class="envelope-wrapper" id="envelopeWrapper">
+    <div class="envelope">
+      <div class="envelope-body"></div>
+      <div class="envelope-flap-back"></div>
+      
+      
+      <div class="letter">
+        <div class="letter-content">
+          <h2 class="letter-title"><em>Allya</em></h2>
+          <p class="letter-subtitle">Sebuah pesan untukmu</p>
+          <div class="tap-hint">
+            <span class="tap-icon"></span>
+            <span>Tap untuk membuka</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="envelope-heart">♡</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content" id="mainContent">
+  <!-- floating petals -->
+  <div class="petal"></div>
+  <div class="petal"></div>
+  <div class="petal"></div>
+  <div class="petal"></div>
+  <div class="petal"></div>
+  <div class="petal"></div>
+
+  <div class="wrapper">
+
+    <!-- header -->
+    <p class="greeting">A little note</p>
+    <h1 class="name-title">Hi, <em>Allya!!!</em></h1>
+    <p class="date-line" id="dateDisplay">—</p>
+    <div class="divider"></div>
+
+    <!-- card 1 — semangat pagi -->
+    <div class="card">
+      <p class="card-label">◆ &nbsp;Aloo Cantikkk</p>
+      <p>
+        Semangat terus yaa kamuu buat hari ini. aku tau kok kalau kamu itu aslinya juga cape bangett.
+        Gak usahh takut buat mengeluhh karena hal itu wajar<strong> berkembang lah terus, jangan berhenti ditengah jalan ya. tidak ada hidup tanpa masalah dan tidak ada perjuangan tanpa rasa lelah.</strong>
+        Kamu masih punya aku buat cerita cerita atau tempat buat kamu pulang kalau kamu lagi cape cape nyaa. tenang aja aku bakal selalu usahain buat ada kalo kamu butuhin kapan aja. 
+      </p>
+    </div>
+
+    <!-- card 2 — meeting -->
+    <div class="card">
+      <p class="card-label">◆ &nbsp;Untuk Kegiatan Hari ini</p>
+      <p>
+        Semangat terus buat kegiatan yang bakal kamu lakuin hari ini <strong>Semoga meeting nya di lancarin dan gaada yang bikin mood kamu rusak.</strong>
+        Dan juga tetep semangat buat kegiatan kegiatan yang lainya. hati hati juga buat di jalan, tetep fokus biar selamat ke tujuan2 mu. jangan lupa buat kasih kabar ke orang tua yaa. ke aku juga gabole lupa si #izinnn.
+      </p>
+    </div>
+
+    <!-- card 3 — jaga diri -->
+    <div class="card">
+      <p class="card-label">◆ &nbsp;Jangan Lupa</p>
+      <p>
+        Pola makan nya di jaga. <strong>Istirahat kalau butuh.</strong>
+        Bole ngopi tapi jangan lupa air putih nya kalo sempet atau pas udah di rumah nanti, jangan kebanyakan minum yang manis2 terus soalnya kamu udah manis banget buat gantiin gula xixixi.
+      </p>
+    </div>
+
+    <!-- running text ticker -->
+    <div class="ticker-wrap">
+      <div class="ticker" id="ticker">
+        <span>Semangat Sayangg <span class="dot"></span></span>
+        <span>Semangat Sayangg <span class="dot"></span></span>
+        <span>Semangat Sayangg <span class="dot"></span></span>
+        <span>Semangat Sayangg <span class="dot"></span></span>
+        <span>Semangat Sayangg <span class="dot"></span></span>
+        <span>Semangat Sayangg <span class="dot"></span></span>
+        <span>Semangat Sayangg <span class="dot"></span></span>
+        <!-- duplicate for seamless loop -->
+        <span>Semangat Sayangg <span class="dot"></span></span>
+        <span>Semangat Sayangg <span class="dot"></span></span>
+        <span>Semangat Sayangg <span class="dot"></span></span>
+        <span>Semangat Sayangg <span class="dot"></span></span>
+        <span>Semangat Sayangg <span class="dot"></span></span>
+        <span>Semangat Sayangg <span class="dot"></span></span>
+        <span>Semangat Sayangg <span class="dot"></span></span>
+      </div>
+    </div>
+
+    <!-- closing -->
+    <div class="closing">
+      <p>
+        sulit sekali rasanya untuk menjelaskan betapa berharganya kamu di mata laki laki seperti ku ini — <br>
+        semoga kamu bisa mengerti kamu sedang dicintai hebat olehku.<br><br>
+        <span class="heart-icon">♡</span>
+      </p>
+      <span class="sign">— Jamss</span>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ─── scroll to top on load ───
+  window.scrollTo(0, 0);
+  
+  // ─── envelope opening ───
+  const envelopeWrapper = document.getElementById('envelopeWrapper');
+  const envelopeContainer = document.getElementById('envelopeContainer');
+  const mainContent = document.getElementById('mainContent');
+
+  envelopeWrapper.addEventListener('click', function() {
+    // Scroll to top before opening
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    
+    // Add opening class to trigger animation
+    envelopeWrapper.classList.add('opening');
+    
+    // After animation completes, hide envelope and show content
+    setTimeout(function() {
+      envelopeContainer.classList.add('hidden');
+      mainContent.classList.add('visible');
+      
+      // Trigger staggered animations for each element
+      setTimeout(() => {
+        document.querySelector('.greeting')?.classList.add('show');
+      }, 300);
+      
+      setTimeout(() => {
+        document.querySelector('.name-title')?.classList.add('show');
+      }, 500);
+      
+      setTimeout(() => {
+        document.querySelector('.date-line')?.classList.add('show');
+      }, 700);
+      
+      setTimeout(() => {
+        document.querySelector('.divider')?.classList.add('show');
+      }, 850);
+      
+      // Animate all cards with proper selection
+      const cards = document.querySelectorAll('.card');
+      cards.forEach((card, index) => {
+        setTimeout(() => {
+          card.classList.add('show');
+        }, 1000 + (index * 300));
+      });
+      
+      setTimeout(() => {
+        document.querySelector('.ticker-wrap')?.classList.add('show');
+      }, 1900);
+      
+      setTimeout(() => {
+        document.querySelector('.closing')?.classList.add('show');
+      }, 2200);
+    }, 1000);
+  });
+
+  // ─── live date ───
+  (function(){
+    const months = ["Januari","Februari","Maret","April","Mei","Juni",
+                    "Juli","Agustus","September","Oktober","November","Desember"];
+    const days   = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+    const now    = new Date();
+    document.getElementById('dateDisplay').textContent =
+      days[now.getDay()] + ', ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear();
+  })();
+
+  // ─── checklist toggle ───
+  function toggle(el) {
+    el.classList.toggle('done');
+  }
+</script>
+</body>
+</html>
